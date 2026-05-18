@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mission Board for My Future</title>
+  <style>
+    :root{
+      --navy:#0f2037; --blue:#2563eb; --green:#16a34a; --orange:#f97316;
+      --purple:#7c3aed; --teal:#0f9aa5; --line:#e5e7eb; --muted:#64748b;
+      --bg:#f8fbff; --card:#ffffff; --text:#0f172a;
+      --shadow: 0 10px 28px rgba(15, 23, 42, .08); --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;color:var(--text);background:linear-gradient(135deg,#f8fbff 0%,#eef5ff 100%)}
+    .app{display:flex;min-height:100vh}
+    aside{width:220px;flex:0 0 220px;background:linear-gradient(180deg,#13233c 0%,#07182d 100%);color:white;padding:28px 18px;position:sticky;top:0;height:100vh}
+    .brand{display:flex;gap:12px;align-items:flex-start;margin-bottom:34px}.shield{font-size:28px}.brand b{font-size:22px}.brand span{font-size:14px;opacity:.9}
+    .nav a{display:flex;gap:10px;align-items:center;color:#e5eefc;text-decoration:none;padding:12px 14px;margin:6px 0;border-radius:12px;font-weight:700;font-size:14px}
+    .nav a.active,.nav a:hover{background:#2b62d9;color:#fff}
+    .side-card{border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:18px;margin-top:26px;text-align:center;background:rgba(255,255,255,.04)}
+    .profile{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:rgba(255,255,255,.05);display:flex;gap:12px;align-items:center}
+    .avatar{width:45px;height:45px;border-radius:50%;background:#d7b47b;display:grid;place-items:center}
+    main{flex:1;padding:30px 28px;min-width:0}.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:24px}
+    h1{font-size:34px;margin:0 0 8px}.subtitle{font-size:17px;color:#475569;font-weight:700}.date{text-align:right;color:#334155;font-weight:700;line-height:1.8}
+    .section{background:rgba(255,255,255,.9);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius);padding:20px;margin-bottom:22px}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}h2{font-size:20px;margin:0}.link{color:#2563eb;font-weight:800;cursor:pointer}
+    .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}.metric{border:1px solid var(--line);border-radius:14px;padding:18px;background:white}
+    .metric label{font-size:14px;font-weight:800}.metric strong{display:block;font-size:32px;margin:12px 0}
+    .bar{height:8px;background:#eef2f7;border-radius:999px;overflow:hidden}.fill{height:100%;border-radius:999px;background:var(--blue)}
+    .missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.mission{border:1px solid #dbeafe;border-radius:14px;padding:20px 14px;background:linear-gradient(180deg,#fff,#f8fbff);min-height:255px;display:flex;flex-direction:column;justify-content:space-between}
+    .mission .icon{font-size:42px;text-align:center}.mission h3{font-size:17px;text-align:center;margin:12px 0;color:var(--blue)}.mission p{font-weight:600;font-size:14px;line-height:1.7}
+    .progress-line{display:flex;justify-content:space-between;font-weight:800;margin:12px 0 8px}.badge{align-self:center;padding:7px 14px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-weight:800}
+    .timeline{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding-top:28px}.timeline:before{content:"";position:absolute;left:5%;right:5%;top:39px;height:3px;background:#cbd5e1}
+    .mile{text-align:center;position:relative}.dot{width:14px;height:14px;border:4px solid #3478f6;background:#fff;border-radius:50%;margin:5px auto 20px;position:relative;z-index:1}.mile b{display:block;margin-bottom:6px}.mile span{font-size:13px;font-weight:700;line-height:1.6}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+    .focus-item{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:15px;margin:10px 0;background:white;font-weight:800}
+    .num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:white;background:#2563eb}.time{margin-left:auto;color:#475569;font-size:14px}
+    table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:center;font-weight:700}td:first-child,th:first-child{text-align:left}.check{color:#16a34a;font-size:20px}.empty{color:#94a3b8;font-size:22px}
+    .project{display:grid;grid-template-columns:minmax(120px,1.4fr) minmax(70px,1fr) 40px;gap:10px;align-items:center;margin:14px 0;font-weight:700}.mini-bar{height:7px;background:#e8edf5;border-radius:999px;overflow:hidden}
+    .memo li{margin:10px 0;line-height:1.6}.resources div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0;font-weight:800}.quote{display:grid;grid-template-columns:1fr 1fr;gap:18px;background:linear-gradient(90deg,#fff7db,#fff2e8);border:1px solid #fde68a;border-radius:14px;padding:18px;margin-top:22px;font-weight:800}
+    button{border:0;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;background:#2563eb;color:white}button.secondary{background:#e2e8f0;color:#0f172a}button.danger{background:#ef4444}
+    dialog{border:0;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.25);width:min(1040px,94vw);padding:0}
+    .modal{padding:22px;max-height:88vh;overflow:auto}.modal textarea{width:100%;height:36vh;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;position:sticky;bottom:0;background:white;padding-top:12px}.edit-help{font-size:13px;color:#64748b;line-height:1.6;margin:8px 0 14px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.tab{background:#e8eef8;color:#0f172a}.tab.active{background:#2563eb;color:#fff}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-row{display:grid;gap:6px;margin-bottom:12px}
+    .form-row label{font-weight:800;font-size:13px;color:#334155}.form-row input,.form-row select,.form-row textarea{border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:white}.form-row textarea{height:82px}
+    .edit-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#fff}.edit-card h3{margin:0 0 12px;font-size:16px}
+    .inline-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}.days{display:flex;gap:10px;flex-wrap:wrap}.days label{font-weight:700;background:#f1f5f9;padding:8px 10px;border-radius:999px}
+    .hidden{display:none}
+    .routine-list{display:grid;gap:10px}
+    .routine-item{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:white;font-weight:800}
+    .routine-item input{width:22px;height:22px;accent-color:#16a34a}
+    .routine-item.done{background:#f0fdf4;color:#166534;text-decoration:line-through}
+    .routine-meta{margin-left:auto;color:#64748b;font-size:13px;text-decoration:none}
+    .page{display:block}
+    .page.hidden{display:none}
+    .page-title{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}
+    .page-title h2{font-size:26px}
+    .task-list{display:grid;gap:10px}
+    .task-card{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:13px;background:#fff;font-weight:800}
+    .task-card input{width:20px;height:20px;accent-color:#16a34a}
+    .task-card.done{background:#f8fafc;color:#64748b;text-decoration:line-through}
+    .pill{display:inline-block;padding:5px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:800}
+    .review-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+    .review-box{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+    .review-box textarea{width:100%;height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+    @media(max-width:1000px){.review-grid{grid-template-columns:1fr}}
+    @media(max-width:1200px){aside{width:210px;flex-basis:210px}main{padding:24px 22px}.grid2{grid-template-columns:1fr}.quote{grid-template-columns:1fr}.timeline{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.timeline:before{display:none}}
+    @media(max-width:1000px){.app{display:block}aside{position:relative;width:auto;height:auto}.profile{position:static;margin-top:18px;border-radius:14px}.summary,.missions,.grid2,.grid3{grid-template-columns:1fr}.timeline{grid-template-columns:1fr}.timeline:before{display:none}main{padding:22px 14px}h1{font-size:28px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="shield">🛡️</div><div><b>Mission Board</b><br><span>for My Future</span></div></div>
+    <nav class="nav">
+      <a class="active" data-page="dashboardPage" onclick="showPage('dashboardPage', this)">🏠 ダッシュボード</a>
+      <a data-page="missionPage" onclick="showPage('missionPage', this)">📋 ミッション一覧</a>
+      <a data-page="projectPage" onclick="showPage('projectPage', this)">💼 プロジェクト</a>
+      <a data-page="taskPage" onclick="showPage('taskPage', this)">✅ タスク</a>
+      <a data-page="calendarPage" onclick="showPage('calendarPage', this)">📅 カレンダー</a>
+      <a data-page="routinePage" onclick="showPage('routinePage', this)">⏱️ 習慣・ルーティン</a>
+      <a data-page="reviewPage" onclick="showPage('reviewPage', this)">✍️ 振り返り</a>
+      <a data-page="resourcePage" onclick="showPage('resourcePage', this)">📚 リソース・知識庫</a>
+    </nav>
+    <div class="side-card"><b>今日の一歩が、<br>未来の選択肢を増やす。</b><br><br>🧭</div>
+    <div class="profile"><div class="avatar">🦉</div><div><b>あなた</b><br><small id="profileText"></small></div></div>
+  </aside>
+  <main>
+    <div class="top"><div><h1>ミッションボード</h1><div class="subtitle">人生の目的から、今日の行動までをつなぐ</div></div><div class="date"><div id="today"></div><div>最終更新: <span id="updatedAt"></span> ⚙️</div><button onclick="openEditor()">内容を編集</button></div></div>
+    <div id="dashboardPage" class="page">
+    <section class="section"><h2>今月のサマリー</h2><div class="summary" id="summary"></div></section>
+    <section class="section"><div class="section-head"><h2>今月のコアミッション（3〜5個に集中）</h2><span class="link">ミッション一覧へ</span></div><div class="missions" id="missions"></div></section>
+    <section class="section"><div class="section-head"><h2>今後のマイルストーン（中期目標）</h2><span class="link">カレンダーで確認</span></div><div class="timeline" id="timeline"></div></section>
+    <div class="grid2"><section class="section"><div class="section-head"><h2>今日のフォーカス（Top 3）</h2><span class="link" onclick="openEditor()">編集</span></div><div id="focus"></div></section><section class="section"><div class="section-head"><h2>習慣トラッカー（今週）</h2><span class="link" onclick="openEditor()">編集</span></div><div id="habits"></div></section></div>
+    <div class="grid3"><section class="section"><div class="section-head"><h2>アクティブプロジェクト</h2><span class="link">すべて見る</span></div><div id="projects"></div></section><section class="section"><div class="section-head"><h2>今月のメモ・気づき</h2><span class="link" onclick="openEditor()">＋ 新規メモ</span></div><ul class="memo" id="memos"></ul></section><section class="section"><div class="section-head"><h2>リソース・リンク集</h2><span class="link" onclick="openEditor()">編集</span></div><div class="resources" id="resources"></div></section></div>
+    <div class="quote"><div>💡 今日の一言<br><span id="quote"></span></div><div>次にやること（1アクション）<br>▶ <span id="nextAction"></span></div></div>
+
+    </div>
+
+    <div id="missionPage" class="page hidden">
+      <div class="page-title"><div><h2>ミッション一覧</h2><p class="subtitle">中長期の方向性と今月の注力テーマを確認する画面</p></div><button onclick="openEditor()">編集</button></div>
+      <section class="section"><div class="missions" id="missionPageMissions"></div></section>
+      <section class="section"><h2>今後のマイルストーン</h2><div class="timeline" id="missionPageTimeline"></div></section>
+    </div>
+
+    <div id="projectPage" class="page hidden">
+      <div class="page-title"><div><h2>プロジェクト</h2><p class="subtitle">中期目標をプロジェクト単位で管理する画面</p></div><button onclick="openEditor()">編集</button></div>
+      <section class="section"><div id="projectPageProjects"></div></section>
+      <section class="section"><h2>次に確認すること</h2><ul class="memo"><li>各プロジェクトの次アクションが明確か</li><li>今週進めるプロジェクトを絞れているか</li><li>止まっている理由が「待ち」か「未分解」か</li></ul></section>
+    </div>
+
+    <div id="taskPage" class="page hidden">
+      <div class="page-title"><div><h2>今日のタスク</h2><p class="subtitle">今日やることだけを見る画面</p></div><button onclick="openEditor()">編集</button></div>
+      <section class="section"><h2>今日のフォーカス</h2><div id="taskPageFocus"></div></section>
+      <section class="section"><h2>日々ルーティン</h2><div id="taskPageRoutine" class="routine-list"></div></section>
+    </div>
+
+    <div id="calendarPage" class="page hidden">
+      <div class="page-title"><div><h2>カレンダー</h2><p class="subtitle">今は簡易版。今後Google Calendar / Outlook連携候補</p></div></div>
+      <section class="section"><h2>今後のマイルストーン</h2><div class="timeline" id="calendarPageTimeline"></div></section>
+      <section class="section"><h2>今週の置き方</h2><ul class="memo"><li>平日：仕事・英語・軽い運動</li><li>夜：PMPまたは英語を30分</li><li>週末：防衛産業研究をまとまった時間で進める</li></ul></section>
+    </div>
+
+    <div id="routinePage" class="page hidden">
+      <div class="page-title"><div><h2>習慣・ルーティン</h2><p class="subtitle">毎日のチェックと週次習慣を管理する画面</p></div><button onclick="openEditor()">編集</button></div>
+      <section class="section"><div class="section-head"><h2>今日のルーティン</h2><span class="link" onclick="resetRoutineToday()">今日分をリセット</span></div><div id="routinePageDaily" class="routine-list"></div></section>
+      <section class="section"><h2>週間習慣</h2><div id="routinePageHabits"></div></section>
+    </div>
+
+    <div id="reviewPage" class="page hidden">
+      <div class="page-title"><div><h2>振り返り</h2><p class="subtitle">疲労・学び・家族・次アクションを短く残す画面</p></div></div>
+      <section class="section">
+        <div class="review-grid">
+          <div class="review-box"><b>今日よかったこと</b><textarea id="reviewGood" placeholder="例：朝ルーティンを1つ完了できた"></textarea></div>
+          <div class="review-box"><b>疲れた理由</b><textarea id="reviewTired" placeholder="例：会議が多く、午後に判断疲れが出た"></textarea></div>
+          <div class="review-box"><b>明日の1アクション</b><textarea id="reviewNext" placeholder="例：メール返信を1通だけ進める"></textarea></div>
+        </div>
+        <br><button onclick="saveReview()">振り返りを保存</button>
+      </section>
+      <section class="section"><h2>保存済みメモ</h2><ul class="memo" id="reviewPageMemos"></ul></section>
+    </div>
+
+    <div id="resourcePage" class="page hidden">
+      <div class="page-title"><div><h2>リソース・知識庫</h2><p class="subtitle">よく使う資料・リンク・表現を置く画面</p></div><button onclick="openEditor()">編集</button></div>
+      <section class="section"><div class="resources" id="resourcePageResources"></div></section>
+    </div>
+
+  </main>
+</div>
+<dialog id="editor">
+  <div class="modal">
+    <h2>記載内容を更新するIF</h2>
+    <div class="edit-help">フォームで主要項目を編集できます。詳細・一括修正は「JSON直接編集」タブを使ってください。保存内容はこのブラウザ内に保持されます。</div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('basic')">基本</button>
+      <button class="tab" onclick="switchTab('missions')">ミッション</button>
+      <button class="tab" onclick="switchTab('focus')">今日のFocus</button>
+      <button class="tab" onclick="switchTab('habits')">習慣</button>
+      <button class="tab" onclick="switchTab('routine')">日々ルーティン</button>
+      <button class="tab" onclick="switchTab('notes')">メモ・リンク</button>
+      <button class="tab" onclick="switchTab('json')">JSON直接編集</button>
+    </div>
+
+    <div id="tab-basic" class="tab-panel">
+      <div class="form-grid">
+        <div class="form-row"><label>プロフィール表示</label><textarea id="f_profile"></textarea></div>
+        <div class="form-row"><label>今日の一言</label><textarea id="f_quote"></textarea></div>
+        <div class="form-row"><label>次にやること（1アクション）</label><input id="f_nextAction"></div>
+      </div>
+      <div class="edit-card"><h3>今月のサマリー</h3><div id="form_summary"></div></div>
+      <div class="edit-card"><h3>中期マイルストーン</h3><div id="form_milestones"></div></div>
+    </div>
+
+    <div id="tab-missions" class="tab-panel hidden"><div id="form_missions"></div></div>
+    <div id="tab-focus" class="tab-panel hidden"><div id="form_focus"></div><button class="secondary" onclick="addFocus()">＋ Focus追加</button></div>
+    <div id="tab-habits" class="tab-panel hidden"><div id="form_habits"></div></div>
+    <div id="tab-routine" class="tab-panel hidden"><div class="form-row"><label>日々ルーティン（1行1件。「内容｜時間」の形でも入力可）</label><textarea id="f_dailyRoutine" style="height:220px"></textarea></div></div>
+    <div id="tab-notes" class="tab-panel hidden">
+      <div class="form-row"><label>メモ・気づき（1行1件）</label><textarea id="f_memos" style="height:180px"></textarea></div>
+      <div class="form-row"><label>リソース・リンク集（1行1件）</label><textarea id="f_resources" style="height:150px"></textarea></div>
+      <div class="edit-card"><h3>アクティブプロジェクト</h3><div id="form_projects"></div></div>
+    </div>
+    <div id="tab-json" class="tab-panel hidden"><textarea id="jsonArea"></textarea></div>
+
+    <div class="modal-actions">
+      <button class="secondary" onclick="downloadData()">JSON書き出し</button>
+      <button class="danger" onclick="resetData()">初期化</button>
+      <button class="secondary" onclick="closeEditor()">閉じる</button>
+      <button onclick="saveEditor()">保存して反映</button>
+    </div>
+  </div>
+</dialog>
+<script>
+const defaultData = {
+  profileText:"Brook Drive 出社モード\n英国・Reading在住",
+  summary:[{label:"完了タスク",value:"23 / 68",color:"#54b96b",pct:36},{label:"習慣達成率",value:"72%",color:"#f4b400",pct:72},{label:"集中時間",value:"18.5 h",color:"#4f46e5",pct:55},{label:"気分・エネルギー",value:"😊　良い",color:"#22c55e",pct:100}],
+  missions:[{icon:"🏠",title:"英国生活の基盤構築",desc:"家族帯同・住居・生活インフラを安定させる",progress:65,color:"#2563eb"},{icon:"📖",title:"PMP取得に向けて",desc:"学習計画を立て、試験合格を目指す",progress:30,color:"#16a34a"},{icon:"🌐",title:"英語力の実践強化",desc:"仕事・生活で使える英語運用力を上げる",progress:60,color:"#7c3aed"},{icon:"🛡️",title:"防衛産業研究の深化",desc:"構造理解・調査・発信を継続する",progress:40,color:"#f97316"},{icon:"🏃",title:"健康・体力の向上",desc:"ジム・運動・睡眠で持続的に整える",progress:70,color:"#0f9aa5"}],
+  milestones:[{date:"6月末",title:"家族帯同完了",detail:"ビザ・学校・住居整備"},{date:"7月中旬",title:"PMP試験申込",detail:"学習時間確保"},{date:"8月末",title:"防衛産業レポート公開",detail:"研究の一次成果"},{date:"9月末",title:"英語プレゼン実施",detail:"社内外で発表"},{date:"12月末",title:"2025年の振り返り",detail:"成果と課題の整理"}],
+  focus:[{text:"Brook Drive 出社・業務集中",time:"8:30 - 17:30",color:"#2563eb"},{text:"PMP学習：リスクマネジメント",time:"夜 20:30 - 21:30",color:"#16a34a"},{text:"英語シャドーイング 30分",time:"通勤 or 夜",color:"#f97316"}],
+  dailyRoutine:[
+    {text:"水を飲む・薬を飲む",time:"起床後",done:false},
+    {text:"顔を洗う・着替える",time:"朝",done:false},
+    {text:"10分だけ筋トレ／ストレッチ",time:"朝 or 夜",done:false},
+    {text:"英語シャドーイング 10分",time:"通勤 or 夜",done:false},
+    {text:"今日のTop3を確認",time:"始業前",done:false},
+    {text:"寝る前に1行振り返り",time:"夜",done:false}
+  ],
+  routineDate:"",
+  habits:[{name:"☀️ 朝ルーティン",days:[true,true,true,true,true,true]},{name:"🏋️ ジム・運動",days:[true,true,true,false,false,false]},{name:"📗 英語学習",days:[true,true,true,false,false,false]},{name:"📘 読書・インプット",days:[true,false,true,false,false,false]},{name:"✏️ 日記・振り返り",days:[true,true,true,true,false,false]}],
+  projects:[{name:"英国生活基盤プロジェクト",progress:65,color:"#2563eb"},{name:"PMP取得プロジェクト",progress:30,color:"#16a34a"},{name:"英語力強化プロジェクト",progress:60,color:"#7c3aed"},{name:"防衛産業研究プロジェクト",progress:40,color:"#f97316"}],
+  memos:["会議後の疲労が大きい → 午後のタスクはエネルギーを考慮して軽めに設定する","英語は「量」より「毎日の接触」が効果的","週末にまとめて研究時間を確保したい","家族との時間も最重要ミッションの一つ"],
+  resources:["防衛産業レポート集（自分用）","PMP学習ノート","英語表現ストック","仕事のテンプレート集"],
+  quote:"完璧じゃなくていい。止まらないことが、いちばんの成果になる。",
+  nextAction:"メール返信を1通",
+  reviewLog:[]
+};
+let data = JSON.parse(localStorage.getItem("missionBoardData") || "null") || defaultData;
+function save(){localStorage.setItem("missionBoardData", JSON.stringify(data));}
+function pctBar(pct,color){return `<div class="bar"><div class="fill" style="width:${pct}%;background:${color}"></div></div>`}
+function render(){
+ const d=new Date(); document.getElementById("today").textContent=d.toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric",weekday:"short"}); document.getElementById("updatedAt").textContent=d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+ document.getElementById("profileText").innerHTML=(data.profileText||"").replaceAll("\n","<br>");
+ document.getElementById("summary").innerHTML=data.summary.map(x=>`<div class="metric"><label>${x.label}</label><strong>${x.value}</strong>${pctBar(x.pct,x.color)}</div>`).join("");
+ document.getElementById("missions").innerHTML=data.missions.map(x=>`<div class="mission" style="border-color:${x.color}33"><div><div class="icon">${x.icon}</div><h3 style="color:${x.color}">${x.title}</h3><p>${x.desc}</p></div><div><div class="progress-line"><span>進捗</span><span>${x.progress}%</span></div>${pctBar(x.progress,x.color)}<br><div class="badge" style="background:${x.color}22;color:${x.color}">進行中</div></div></div>`).join("");
+ document.getElementById("timeline").innerHTML=data.milestones.map(x=>`<div class="mile"><div class="dot"></div><b>${x.date}</b><span>${x.title}<br>${x.detail}</span></div>`).join("");
+ document.getElementById("focus").innerHTML=data.focus.map((x,i)=>`<div class="focus-item"><div class="num" style="background:${x.color}">${i+1}</div><div>${x.text}</div><div class="time">⏱️ ${x.time}</div></div>`).join("");
+ syncRoutineDate();
+ document.getElementById("dailyRoutine").innerHTML=(data.dailyRoutine||[]).map((r,i)=>`<label class="routine-item ${r.done?'done':''}"><input type="checkbox" ${r.done?'checked':''} onchange="toggleRoutine(${i}, this.checked)"><span>${r.text}</span><span class="routine-meta">${r.time||''}</span></label>`).join("");
+ document.getElementById("habits").innerHTML=`<table><tr><th></th><th>月</th><th>火</th><th>水</th><th>木</th><th>土</th><th>日</th></tr>${data.habits.map((h,hi)=>`<tr><td>${h.name}</td>${h.days.map((v,di)=>`<td><button class="habit-dot ${v?'check':'empty'}" onclick="toggleHabit(${hi},${di})" style="background:transparent;color:inherit;padding:0">${v?'●':'○'}</button></td>`).join("")}</tr>`).join("")}</table>`;
+ document.getElementById("projects").innerHTML=data.projects.map(p=>`<div class="project"><span>${p.name}</span><div class="mini-bar"><div class="fill" style="width:${p.progress}%;background:${p.color}"></div></div><span>${p.progress}%</span></div>`).join("");
+ document.getElementById("memos").innerHTML=data.memos.map(m=>`<li>${m}</li>`).join("");
+ document.getElementById("resources").innerHTML=data.resources.map(r=>`<div><span>📁 ${r}</span><span>›</span></div>`).join("");
+ document.getElementById("quote").textContent=data.quote; document.getElementById("nextAction").textContent=data.nextAction;
+
+ const missionHtml=document.getElementById("missions").innerHTML;
+ const timelineHtml=document.getElementById("timeline").innerHTML;
+ const projectHtml=document.getElementById("projects").innerHTML;
+ const focusHtml=document.getElementById("focus").innerHTML;
+ const routineHtml=document.getElementById("dailyRoutine").innerHTML;
+ const habitsHtml=document.getElementById("habits").innerHTML;
+ const memoHtml=document.getElementById("memos").innerHTML;
+ const resourceHtml=document.getElementById("resources").innerHTML;
+ ["missionPageMissions"].forEach(id=>{const el=document.getElementById(id); if(el) el.innerHTML=missionHtml;});
+ ["missionPageTimeline","calendarPageTimeline"].forEach(id=>{const el=document.getElementById(id); if(el) el.innerHTML=timelineHtml;});
+ ["projectPageProjects"].forEach(id=>{const el=document.getElementById(id); if(el) el.innerHTML=projectHtml;});
+ ["taskPageFocus"].forEach(id=>{const el=document.getElementById(id); if(el) el.innerHTML=focusHtml;});
+ ["taskPageRoutine","routinePageDaily"].forEach(id=>{const el=document.getElementById(id); if(el) el.innerHTML=routineHtml;});
+ ["routinePageHabits"].forEach(id=>{const el=document.getElementById(id); if(el) el.innerHTML=habitsHtml;});
+ ["reviewPageMemos"].forEach(id=>{const el=document.getElementById(id); if(el) el.innerHTML=(data.reviewLog||[]).map(r=>`<li><b>${r.date}</b><br>良かったこと：${r.good}<br>疲れた理由：${r.tired}<br>次：${r.next}</li>`).join("") + memoHtml;});
+ ["resourcePageResources"].forEach(id=>{const el=document.getElementById(id); if(el) el.innerHTML=resourceHtml;});
+}
+function esc(v){return String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")}
+function switchTab(name){
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.add("hidden"));
+  document.getElementById("tab-"+name).classList.remove("hidden");
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  [...document.querySelectorAll(".tab")].find(b=>b.textContent.includes(name==="basic"?"基本":name==="missions"?"ミッション":name==="focus"?"Focus":name==="habits"?"習慣":name==="routine"?"日々ルーティン":name==="notes"?"メモ":"JSON")).classList.add("active");
+}
+function buildForms(){
+  document.getElementById("f_profile").value=data.profileText||"";
+  document.getElementById("f_quote").value=data.quote||"";
+  document.getElementById("f_nextAction").value=data.nextAction||"";
+  document.getElementById("form_summary").innerHTML=data.summary.map((x,i)=>`<div class="edit-card"><div class="inline-grid"><div class="form-row"><label>項目名</label><input id="s_label_${i}" value="${esc(x.label)}"></div><div class="form-row"><label>値</label><input id="s_value_${i}" value="${esc(x.value)}"></div><div class="form-row"><label>進捗%</label><input id="s_pct_${i}" type="number" min="0" max="100" value="${x.pct}"></div></div></div>`).join("");
+  document.getElementById("form_milestones").innerHTML=data.milestones.map((x,i)=>`<div class="edit-card"><div class="inline-grid"><div class="form-row"><label>時期</label><input id="ms_date_${i}" value="${esc(x.date)}"></div><div class="form-row"><label>タイトル</label><input id="ms_title_${i}" value="${esc(x.title)}"></div><div class="form-row"><label>詳細</label><input id="ms_detail_${i}" value="${esc(x.detail)}"></div></div></div>`).join("");
+  document.getElementById("form_missions").innerHTML=data.missions.map((x,i)=>`<div class="edit-card"><h3>${i+1}. ${esc(x.title)}</h3><div class="form-grid"><div class="form-row"><label>アイコン</label><input id="m_icon_${i}" value="${esc(x.icon)}"></div><div class="form-row"><label>タイトル</label><input id="m_title_${i}" value="${esc(x.title)}"></div><div class="form-row"><label>説明</label><textarea id="m_desc_${i}">${esc(x.desc)}</textarea></div><div class="form-row"><label>進捗%</label><input id="m_progress_${i}" type="number" min="0" max="100" value="${x.progress}"></div></div></div>`).join("");
+  document.getElementById("form_focus").innerHTML=data.focus.map((x,i)=>`<div class="edit-card"><h3>${i+1}. Focus</h3><div class="form-grid"><div class="form-row"><label>内容</label><input id="foc_text_${i}" value="${esc(x.text)}"></div><div class="form-row"><label>時間</label><input id="foc_time_${i}" value="${esc(x.time)}"></div></div></div>`).join("");
+  document.getElementById("form_habits").innerHTML=data.habits.map((h,i)=>`<div class="edit-card"><h3>${i+1}. 習慣</h3><div class="form-row"><label>習慣名</label><input id="h_name_${i}" value="${esc(h.name)}"></div><div class="days">${["月","火","水","木","土","日"].map((d,j)=>`<label><input type="checkbox" id="h_day_${i}_${j}" ${h.days[j]?"checked":""}> ${d}</label>`).join("")}</div></div>`).join("");
+  document.getElementById("f_dailyRoutine").value=(data.dailyRoutine||[]).map(r=>`${r.text}${r.time?"｜"+r.time:""}`).join("\n");
+  document.getElementById("f_memos").value=(data.memos||[]).join("\n");
+  document.getElementById("f_resources").value=(data.resources||[]).join("\n");
+  document.getElementById("form_projects").innerHTML=data.projects.map((p,i)=>`<div class="edit-card"><div class="inline-grid"><div class="form-row"><label>プロジェクト名</label><input id="p_name_${i}" value="${esc(p.name)}"></div><div class="form-row"><label>進捗%</label><input id="p_progress_${i}" type="number" min="0" max="100" value="${p.progress}"></div><div></div></div></div>`).join("");
+  document.getElementById("jsonArea").value=JSON.stringify(data,null,2);
+}
+function collectForms(){
+  if(!document.getElementById("tab-json").classList.contains("hidden")){
+    data=JSON.parse(document.getElementById("jsonArea").value); return;
+  }
+  data.profileText=document.getElementById("f_profile").value;
+  data.quote=document.getElementById("f_quote").value;
+  data.nextAction=document.getElementById("f_nextAction").value;
+  data.summary=data.summary.map((x,i)=>({...x,label:document.getElementById(`s_label_${i}`).value,value:document.getElementById(`s_value_${i}`).value,pct:Number(document.getElementById(`s_pct_${i}`).value)}));
+  data.milestones=data.milestones.map((x,i)=>({date:document.getElementById(`ms_date_${i}`).value,title:document.getElementById(`ms_title_${i}`).value,detail:document.getElementById(`ms_detail_${i}`).value}));
+  data.missions=data.missions.map((x,i)=>({...x,icon:document.getElementById(`m_icon_${i}`).value,title:document.getElementById(`m_title_${i}`).value,desc:document.getElementById(`m_desc_${i}`).value,progress:Number(document.getElementById(`m_progress_${i}`).value)}));
+  data.focus=data.focus.map((x,i)=>({...x,text:document.getElementById(`foc_text_${i}`).value,time:document.getElementById(`foc_time_${i}`).value}));
+  data.habits=data.habits.map((h,i)=>({name:document.getElementById(`h_name_${i}`).value,days:h.days.map((_,j)=>document.getElementById(`h_day_${i}_${j}`).checked)}));
+  data.dailyRoutine=document.getElementById("f_dailyRoutine").value.split("\n").map(x=>x.trim()).filter(Boolean).map(line=>{const [text,time]=line.split("｜"); return {text:(text||"").trim(),time:(time||"").trim(),done:false};});
+  data.memos=document.getElementById("f_memos").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  data.resources=document.getElementById("f_resources").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  data.projects=data.projects.map((p,i)=>({...p,name:document.getElementById(`p_name_${i}`).value,progress:Number(document.getElementById(`p_progress_${i}`).value)}));
+}
+function showPage(pageId, navEl){
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  document.getElementById(pageId).classList.remove("hidden");
+  document.querySelectorAll(".nav a").forEach(a=>a.classList.remove("active"));
+  if(navEl) navEl.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function saveReview(){
+  const good=document.getElementById("reviewGood").value.trim();
+  const tired=document.getElementById("reviewTired").value.trim();
+  const next=document.getElementById("reviewNext").value.trim();
+  if(!good && !tired && !next){alert("どれか1つ入力してください"); return;}
+  data.reviewLog=data.reviewLog||[];
+  data.reviewLog.unshift({date:new Date().toLocaleString("ja-JP"),good,tired,next});
+  document.getElementById("reviewGood").value="";
+  document.getElementById("reviewTired").value="";
+  document.getElementById("reviewNext").value="";
+  save(); render();
+}
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function syncRoutineDate(){if(data.routineDate!==todayKey()){data.routineDate=todayKey();(data.dailyRoutine||[]).forEach(r=>r.done=false);save();}}
+function toggleRoutine(i,checked){syncRoutineDate();data.dailyRoutine[i].done=checked;save();render();}
+function resetRoutineToday(){(data.dailyRoutine||[]).forEach(r=>r.done=false);data.routineDate=todayKey();save();render();}
+function toggleHabit(hi,di){data.habits[hi].days[di]=!data.habits[hi].days[di];save();render();}
+function addFocus(){data.focus.push({text:"新しいFocus",time:"時間未設定",color:"#2563eb"});buildForms();}
+function openEditor(){buildForms();switchTab("basic");document.getElementById("editor").showModal();}
+function closeEditor(){document.getElementById("editor").close();}
+function saveEditor(){try{collectForms();save();render();closeEditor();}catch(e){alert("入力内容にエラーがあります: "+e.message);}}
+function resetData(){if(confirm("初期データに戻しますか？")){data=structuredClone(defaultData);save();render();buildForms();}}
+function downloadData(){collectForms();const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mission-board-data.json";a.click();}
+render();
+</script>
+</body>
+</html>
